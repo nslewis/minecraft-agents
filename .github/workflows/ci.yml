@@ -1,0 +1,123 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint-python:
+    name: Lint Python
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+
+      - name: Install dependencies
+        run: uv sync --dev
+
+      - name: Ruff check
+        run: uv run ruff check .
+
+      - name: Ruff format check
+        run: uv run ruff format --check .
+
+  lint-shell:
+    name: Lint Shell Scripts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install ShellCheck
+        run: sudo apt-get install -y shellcheck
+
+      - name: ShellCheck setup scripts
+        run: shellcheck setup/*.sh
+
+  validate-configs:
+    name: Validate Configs
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate JSON profiles
+        run: |
+          for f in profiles/*.json; do
+            python3 -c "import json; json.load(open('$f'))" || exit 1
+            echo "  ✓ $f"
+          done
+
+      - name: Validate docker-compose.yml
+        run: python3 -c "import yaml; yaml.safe_load(open('setup/docker-compose.yml'))"
+
+      - name: Check no secrets in tracked files
+        run: |
+          # Fail if a real .env file is tracked (only .env.example should be)
+          if git ls-files --error-unmatch setup/.env 2>/dev/null; then
+            echo "ERROR: setup/.env is tracked — secrets may be exposed!"
+            exit 1
+          fi
+          echo "✓ No .env files tracked"
+
+  test-profile-generator:
+    name: Test Profile Generator
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Checkout embodied-world persona templates for the generator
+      # In CI we create minimal test fixtures instead
+      - name: Create test persona fixtures
+        run: |
+          mkdir -p test-personas
+          cat > test-personas/test_persona.yaml << 'YAML'
+          name: "Test Agent"
+          era: "Modern, 21st century"
+          role: "Test engineer"
+          cultural_context: |
+            You are a test agent used for CI validation.
+          knowledge_base:
+            - Unit testing
+            - Integration testing
+          behavioral_tendencies:
+            - Validate everything
+            - Report failures clearly
+          initial_goals:
+            - Run all tests
+          speech_style: |
+            Clear and concise. Reports pass/fail status.
+          personality:
+            openness: 0.5
+            conscientiousness: 0.9
+            extraversion: 0.1
+            agreeableness: 0.5
+            neuroticism: -0.3
+          YAML
+
+      - uses: astral-sh/setup-uv@v5
+
+      - name: Install dependencies
+        run: uv sync
+
+      - name: Generate profiles from test fixtures
+        run: |
+          uv run python generate_profiles.py \
+            --persona-dir test-personas \
+            --output-dir test-output \
+            --ollama-url http://10.0.0.1:11434
+
+      - name: Validate generated profiles
+        run: |
+          python3 -c "
+          import json, sys
+
+          p = json.load(open('test-output/test.json'))
+          assert p['name'] == 'Test', f'Expected name Test, got {p[\"name\"]}'
+          assert p['model']['api'] == 'ollama'
+          assert p['model']['url'] == 'http://10.0.0.1:11434'
+          assert '{{emotional_state}}' in p['conversing']
+          assert 'test agent' in p['conversing'].lower()
+          print('✓ Generated profile is valid')
+          "

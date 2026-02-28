@@ -53,6 +53,7 @@ echo ""
 if [[ -f "$SETUP_DIR/.env" ]]; then
     log "Loading configuration from .env"
     set -a
+    # shellcheck source=/dev/null
     source "$SETUP_DIR/.env"
     set +a
 else

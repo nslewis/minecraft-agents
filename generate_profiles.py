@@ -143,7 +143,9 @@ def generate_profile(
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Generate Mindcraft profiles from persona templates")
+    parser = argparse.ArgumentParser(
+        description="Generate Mindcraft profiles from persona templates"
+    )
     parser.add_argument(
         "--ollama-url",
         default="http://<MAIN_PC_IP>:11434",
