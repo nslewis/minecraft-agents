@@ -12,9 +12,6 @@ dependencies = [
     "rich>=13.0",
 ]
 
-[project.scripts]
-generate-profiles = "generate_profiles:main"
-
 [project.optional-dependencies]
 api = [
     "anthropic>=0.40",
@@ -24,14 +21,15 @@ sidecar = [
     "python-socketio>=5.0",
     "aiohttp>=3.9",
 ]
+
+[dependency-groups]
 dev = [
     "pytest>=8.0",
     "ruff>=0.8",
 ]
 
-[build-system]
-requires = ["hatchling"]
-build-backend = "hatchling.build"
+[tool.uv]
+package = false
 
 [tool.ruff]
 target-version = "py312"

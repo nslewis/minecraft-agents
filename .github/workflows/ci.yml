@@ -16,7 +16,7 @@ jobs:
       - uses: astral-sh/setup-uv@v5
 
       - name: Install dependencies
-        run: uv sync --dev
+        run: uv sync --group dev
 
       - name: Ruff check
         run: uv run ruff check .
@@ -76,8 +76,7 @@ jobs:
           name: "Test Agent"
           era: "Modern, 21st century"
           role: "Test engineer"
-          cultural_context: |
-            You are a test agent used for CI validation.
+          cultural_context: "You are a test agent used for CI validation."
           knowledge_base:
             - Unit testing
             - Integration testing
@@ -86,8 +85,7 @@ jobs:
             - Report failures clearly
           initial_goals:
             - Run all tests
-          speech_style: |
-            Clear and concise. Reports pass/fail status.
+          speech_style: "Clear and concise. Reports pass/fail status."
           personality:
             openness: 0.5
             conscientiousness: 0.9
