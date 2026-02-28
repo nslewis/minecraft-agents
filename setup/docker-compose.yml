@@ -1,0 +1,43 @@
+version: "3.8"
+
+services:
+  minecraft:
+    image: itzg/minecraft-server:latest
+    container_name: mc-server
+    restart: unless-stopped
+    ports:
+      - "${MC_PORT:-25565}:25565"
+      - "${MC_RCON_PORT:-25575}:25575"
+    environment:
+      EULA: "TRUE"
+      TYPE: PAPER
+      VERSION: "${MC_VERSION:-1.21.4}"
+      MEMORY: "${MC_MEMORY:-4G}"
+      ONLINE_MODE: "${ONLINE_MODE:-FALSE}"
+      ENABLE_RCON: "true"
+      RCON_PASSWORD: "${MC_RCON_PASSWORD:-changeme}"
+      VIEW_DISTANCE: "10"
+      SIMULATION_DISTANCE: "8"
+      MAX_PLAYERS: "20"
+      MOTD: "Embodied AI Minecraft — Phase 2"
+      DIFFICULTY: "normal"
+      SPAWN_PROTECTION: "0"
+      ENABLE_COMMAND_BLOCK: "true"
+      # Performance tuning for i7-4790
+      JVM_XX_OPTS: "-XX:+UseG1GC -XX:+ParallelRefProcEnabled -XX:MaxGCPauseMillis=200"
+    volumes:
+      - ./mc-data:/data
+    stdin_open: true
+    tty: true
+
+  # ── Optional: playit.gg tunnel for friends without Tailscale ──
+  # Uncomment or set ENABLE_PLAYIT=true in .env
+  # playit:
+  #   image: pepaondrugs/playitgg-docker:latest
+  #   container_name: playit-tunnel
+  #   restart: unless-stopped
+  #   network_mode: host
+  #   volumes:
+  #     - ./playit-data:/app/data
+  #   depends_on:
+  #     - minecraft

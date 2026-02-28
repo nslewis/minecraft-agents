@@ -1,0 +1,23 @@
+{
+  "name": "LocalBot",
+  "model": {
+    "api": "ollama",
+    "model": "llama3.2:3b",
+    "url": "http://127.0.0.1:11434"
+  },
+  "embedding": {
+    "api": "ollama",
+    "model": "nomic-embed-text",
+    "url": "http://127.0.0.1:11434"
+  },
+  "conversing": "You are a helpful Minecraft assistant. You gather resources, build structures, and help other players. Be concise in your responses — you are running on a small local model.",
+  "modes": {
+    "self_preservation": true,
+    "self_defense": true,
+    "hunting": false,
+    "item_collecting": true,
+    "torch_placing": true,
+    "idle_staring": false,
+    "cheat": false
+  }
+}
